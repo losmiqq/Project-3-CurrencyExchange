@@ -31,11 +31,6 @@ def select_exchange_rate(base_curr, target_curr):
     return cursor.fetchone()
 
 
-def get_sign(sign):
-    cursor.execute("SELECT * FROM Signs WHERE Sign = ?", (sign,))
-    signs = cursor.fetchone()
-    return signs
-
 def get_currencies():
     cursor.execute("SELECT * FROM Currencies")
     currencies = cursor.fetchall()
