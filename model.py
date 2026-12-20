@@ -1,14 +1,15 @@
 import sqlite3
 from decimal import Decimal, ROUND_HALF_UP
+from typing import Any
 
 db = sqlite3.connect("DataBase_PR3.db")
 
 cursor = db.cursor()
 
-def to_rate_decimal(value):
+def to_rate_decimal(value: float) -> float:
     return float(Decimal(str(value)).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP))
 
-def select_exchange_rate(base_curr, target_curr):
+def select_exchange_rate(base_curr: str, target_curr: str) -> tuple | None:
     cursor.execute("""
         SELECT
             ExchangeRates.ID,
@@ -31,20 +32,20 @@ def select_exchange_rate(base_curr, target_curr):
     return cursor.fetchone()
 
 
-def get_currencies():
+def get_currencies() -> list[tuple]:
     cursor.execute("SELECT * FROM Currencies")
     currencies = cursor.fetchall()
     return currencies
 
 
-def get_currency(currency_code):
+def get_currency(currency_code: str) -> tuple | None:
     cursor.execute("SELECT * FROM Currencies WHERE Code = ?", (currency_code,))
     currency = cursor.fetchone()
     return currency
 
 
 
-def get_exchangeRates():
+def get_exchangeRates() -> list[tuple]:
     cursor.execute("""
         SELECT
             ExchangeRates.ID,
@@ -68,7 +69,7 @@ def get_exchangeRates():
 
 
 
-def get_exchangeRate(base_currency, target_currency):
+def get_exchangeRate(base_currency: str, target_currency: str) -> tuple | None:
     cursor.execute("SELECT * FROM Currencies WHERE Code = ?",
                     (base_currency,))
     base_cur = cursor.fetchone()
@@ -86,16 +87,13 @@ def get_exchangeRate(base_currency, target_currency):
 
 
 
-def get_cross_exchangeRate(base_currency, target_currency):
+def get_cross_exchangeRate(base_currency: str, target_currency: str) -> tuple | None:
     usd_base_pair = select_exchange_rate("USD", base_currency)
     usd_target_pair = select_exchange_rate("USD", target_currency)
     return usd_base_pair, usd_target_pair
 
-#############################################################################
-#############################################################################
-#############################################################################
 
-def post_currencies(full_name, code, sign):
+def post_currencies(full_name: str, code: str, sign: str) -> None:
     cursor.execute("""
     INSERT INTO Currencies (FullName,Code,Sign)
     VALUES (?,?,?)
@@ -104,7 +102,7 @@ def post_currencies(full_name, code, sign):
 
 
 
-def post_exchangeRate(base_currency, target_currency, rate):
+def post_exchangeRate(base_currency: str, target_currency: str, rate: float) -> None:
     rate = to_rate_decimal(rate)
 
     exchange_rate = select_exchange_rate(base_currency, target_currency)
@@ -125,7 +123,7 @@ def post_exchangeRate(base_currency, target_currency, rate):
     cursor.connection.commit()
 
 
-def patch_exchangeRate(base_currency, target_currency, new_rate):
+def patch_exchangeRate(base_currency: str, target_currency: str, new_rate: float) -> bool | None:
     new_rate = to_rate_decimal(new_rate)
 
     cursor.execute("""

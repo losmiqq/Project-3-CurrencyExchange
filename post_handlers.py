@@ -2,7 +2,7 @@ from model import *
 from view import render_error, render_exchange_rate, render_currency
 
 
-def handle_post_currencies(self):
+def handle_post_currencies(self) -> None:
     fields = self.read_form()
 
     if fields is None:
@@ -58,6 +58,13 @@ def handle_post_currencies(self):
 
         currency = get_currency(curr_code)
 
+        if currency is None:
+            print("Валюта с таким кодом не найдена")
+            message = "Currency not found"
+            response = render_error(message)
+            self.send_json_response(response, status_code=404)
+            return
+
         cur_response_json = render_currency(currency)
 
         self.send_json_response(cur_response_json, status_code=201)
@@ -70,7 +77,7 @@ def handle_post_currencies(self):
         return
 
 
-def handle_post_exchangeRates(self):
+def handle_post_exchangeRates(self) -> None:
     fields = self.read_form()
     if fields is None:
         print("Отсутствует тело запроса")
@@ -154,6 +161,13 @@ def handle_post_exchangeRates(self):
         post_exchangeRate(base_code, target_code, rate_value)
 
         row = get_exchangeRate(base_code, target_code)
+
+        if row is None:
+            print("Валютная пара с таким кодом не найдена")
+            message = "Exchange rate not found"
+            response = render_error(message)
+            self.send_json_response(response, status_code=404)
+            return
 
         response = render_exchange_rate(row)
 

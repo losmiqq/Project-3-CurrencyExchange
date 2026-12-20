@@ -2,7 +2,7 @@ from model import *
 from view import render_error, render_exchange_rate
 
 
-def handle_patch_exchangeRate(self, pair):
+def handle_patch_exchangeRate(self, pair: str) -> None:
     fields = self.read_form()
 
     if fields is None:
@@ -86,6 +86,13 @@ def handle_patch_exchangeRate(self, pair):
             return
 
         updated_exchange_rate = get_exchangeRate(base_code, target_code)
+
+        if updated_exchange_rate is None:
+            print("Валютная пара не существует в БД")
+            message = "Exchange rate not found"
+            response = render_error(message)
+            self.send_json_response(response, status_code=404)
+            return
 
         response = render_exchange_rate(updated_exchange_rate)
         self.send_json_response(response)

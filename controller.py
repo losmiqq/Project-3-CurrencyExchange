@@ -6,26 +6,26 @@ from view import render_error
 
 
 class LosmiqServer(BaseHTTPRequestHandler):
-    def end_headers(self):
+    def end_headers(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         super().end_headers()
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         self._dispatch("GET")
-    def do_POST(self):
+    def do_POST(self) -> None:
         self._dispatch("POST")
-    def do_PATCH(self):
+    def do_PATCH(self) -> None:
         self._dispatch("PATCH")
 
 
-    def do_OPTIONS(self):
+    def do_OPTIONS(self) -> None:
         self.send_response(204)
         self.end_headers()
 
 
-    def _dispatch(self, method):
+    def _dispatch(self, method: str) -> None:
         params, handler = route(self.path, method)
 
         if handler is None:
@@ -37,7 +37,7 @@ class LosmiqServer(BaseHTTPRequestHandler):
 
 
 
-    def send_json_response(self, data, status_code=200):
+    def send_json_response(self, data: str, status_code=200) -> None:
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.end_headers()
@@ -48,7 +48,7 @@ class LosmiqServer(BaseHTTPRequestHandler):
         return bool(re.fullmatch(r"[A-Z]{3}", code))
 
 
-    def read_form(self):
+    def read_form(self) -> dict[str, list[str]] | None:
         length = int(self.headers.get("Content-Length", 0))
         if length <= 0:
             return None

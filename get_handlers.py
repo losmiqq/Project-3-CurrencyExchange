@@ -3,14 +3,14 @@ from model import get_currencies, get_currency, get_exchangeRates,get_exchangeRa
 from urllib.parse import urlparse, parse_qs
 
 
-def handle_get_startform(self):
+def handle_get_startform(self) -> None:
     self.send_response(200)
     self.send_header("Content-type", "text/html; charset=utf-8")
     self.end_headers()
     self.wfile.write(bytes(render_startform(), "utf-8"))
 
 
-def handle_get_currencies(self):
+def handle_get_currencies(self) -> None:
     try:
         currencies = get_currencies()
         currencies_json = render_currencies(currencies)
@@ -23,7 +23,7 @@ def handle_get_currencies(self):
         self.send_json_response(response, status_code=500)
 
 
-def handle_get_currency(self, code):
+def handle_get_currency(self, code: str) -> None:
     name_cur = code.strip()
     if len(name_cur) == 0:
         print("Отсутствует нужное поле формы")
@@ -60,7 +60,7 @@ def handle_get_currency(self, code):
         self.send_json_response(response, status_code=500)
 
 
-def handle_get_exchangeRates(self):
+def handle_get_exchangeRates(self) -> None:
     try:
         exchange_rates = get_exchangeRates()
         response = render_exchange_rates(exchange_rates)
@@ -73,7 +73,7 @@ def handle_get_exchangeRates(self):
         self.send_json_response(response, status_code=500)
 
 
-def handle_get_exchangeRate(self, pair):
+def handle_get_exchangeRate(self, pair: str) -> None:
     name_pair = pair.strip()
     if len(name_pair) == 0:
         message = "Exchange rate codes are missing"
@@ -117,7 +117,7 @@ def handle_get_exchangeRate(self, pair):
         self.send_json_response(response, status_code=500)
 
 
-def handle_get_exchange(self):
+def handle_get_exchange(self) -> None:
     parsed_url = urlparse(self.path)
     params = parse_qs(parsed_url.query)
 
@@ -204,8 +204,16 @@ def handle_get_exchange(self):
 
 
     try:
+        cross = get_cross_exchangeRate(curr_base, curr_target)
+        
+        if cross is None:
+            print("Валютная пара с таким кодом не найдена")
+            message = "Exchange rate not found"
+            response = render_error(message)
+            self.send_json_response(response, status_code=404)
+            return
 
-        usd_base_pair, usd_target_pair = get_cross_exchangeRate(curr_base, curr_target)
+        usd_base_pair, usd_target_pair = cross
 
         if not usd_base_pair or not usd_target_pair:
             print("Валютная пара с таким кодом не найдена")

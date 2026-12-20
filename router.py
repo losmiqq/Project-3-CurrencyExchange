@@ -1,9 +1,9 @@
-from get_handlers import *
-from post_handlers import *
-from patch_handler import *
+from get_handlers import handle_get_startform, handle_get_currencies, handle_get_currency, handle_get_exchangeRates, handle_get_exchangeRate, handle_get_exchange
+from post_handlers import handle_post_currencies, handle_post_exchangeRates
+from patch_handler import handle_patch_exchangeRate
 
 
-def route(path, method):
+def route(path: str, method: str):# -> tuple[dict[Any, Any], Callable[..., None]] | tuple[dict[str, str | Any], Callable[..., None]] | tuple[dict[str, str | Any], Callable[..., Any]] | tuple[dict[Any, Any], None]:# -> tuple[dict[Any, Any], Callable[..., None]] | tuple[dict[str, str | Any], Callable[..., None]] | tuple[dict[Any, Any], None]:# -> tuple[dict[Any, Any], Callable[..., None]] | tuple[dict[str, str | Any], Callable[..., None]] | tuple[dict[Any, Any], None]:# -> tuple[dict[Any, Any], Callable[..., None]] | tuple[dict[str, str | Any], Callable[..., None]] | tuple[dict[Any, Any], None]:
     if path == "/" and method == "GET":
         return {}, handle_get_startform
 
