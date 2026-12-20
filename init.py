@@ -99,37 +99,5 @@ VALUES (
     )""")
 
 
-
-#Creating SIGNS table in db
-cursor.execute("""
-CREATE TABLE Signs (
-    ID INTEGER PRIMARY KEY AUTOINCREMENT,
-    Sign TEXT NOT NULL UNIQUE
-)
-""")
-
-CURRENCY_SIGNS = (
-    "$", "€", "£", "¥", "￥", "₹", "₽", "₴",
-    "₩", "₪", "₺", "₫", "฿", "₦", "₱", "₲",
-    "₵", "₡", "₸", "₼", "֏", "؋", "৳", "ƒ",
-    "L", "лв", "ден", "Kč", "zł", "Ft", "kr",
-    "CHF", "R$", "A$", "B$", "C$", "NZ$", "S$",
-    "HK$", "SG$", "US$", "BZ$", "Bds$", "TT$",
-    "J$", "Kz", "KM", "Br", "FBu", "Bs.", "د.إ",
-    "د.ب", "د.ج", "ر.ع.", "ر.ق", "ر.س", "ر.ي",
-    "﷼", "៛", "₭", "₮", "₾", "₨", "৲", "৻",
-    "د.ت", "د.م.",
-    "FJ$", "MX$", "CL$", "AR$", "CO$", "EC$", "UY$",
-    "G$", "GY$", "K$", "L$", "MOP$", "RD$", "NT$",
-    "Z$", "ZK$", "G£", "£S", "£E", "£L", "£M", "ل.د"
-)
-
-#Full Signs table with signs
-for sign in CURRENCY_SIGNS:
-    cursor.execute("""
-    INSERT INTO Signs (sign)
-    VALUES (?)
-    """, (sign,))
-
 db.commit()
 db.close()
